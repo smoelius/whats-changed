@@ -17,34 +17,6 @@ enum DependencyOwner<'a> {
     Package(&'a str),
 }
 
-struct Section {
-    heading: String,
-    messages: Vec<String>,
-}
-
-impl Section {
-    fn new(owner: DependencyOwner<'_>, messages: Vec<String>) -> Self {
-        let heading = match owner {
-            DependencyOwner::Workspace => String::from("Workspace"),
-            DependencyOwner::Package(name) => format!("Package: `{name}`"),
-        };
-        Self { heading, messages }
-    }
-}
-
-impl std::fmt::Display for Section {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(formatter, "## {}", self.heading)?;
-        if let Some((first, rest)) = self.messages.split_first() {
-            write!(formatter, "\n\n- {first}")?;
-            for message in rest {
-                write!(formatter, "\n- {message}")?;
-            }
-        }
-        Ok(())
-    }
-}
-
 fn main() -> Result<()> {
     let args = args().collect::<Vec<_>>();
     let prev_rev = match args.as_slice() {
@@ -282,6 +254,20 @@ fn get_workspace_deps_table(manifest: &toml::Table) -> Option<(&toml::Table, Dep
     Some((deps, DependencyOwner::Workspace))
 }
 
+fn get_package_deps_table<'a>(path: &str, manifest: &'a toml::Table) -> PackageDeps<'a> {
+    let Some(deps) = manifest
+        .get("dependencies")
+        .and_then(|value| value.as_table())
+    else {
+        return PackageDeps::NoTable;
+    };
+    let Some(name) = get_package_name(manifest) else {
+        eprintln!("`{path}` has a dependencies table but no package name");
+        return PackageDeps::Unresolvable;
+    };
+    PackageDeps::Table(deps, DependencyOwner::Package(name))
+}
+
 enum PackageDeps<'a> {
     NoTable,
     Unresolvable,
@@ -295,20 +281,6 @@ impl<'a> PackageDeps<'a> {
             PackageDeps::NoTable | PackageDeps::Unresolvable => None,
         }
     }
-}
-
-fn get_package_deps_table<'a>(path: &str, manifest: &'a toml::Table) -> PackageDeps<'a> {
-    let Some(deps) = manifest
-        .get("dependencies")
-        .and_then(|value| value.as_table())
-    else {
-        return PackageDeps::NoTable;
-    };
-    let Some(name) = get_package_name(manifest) else {
-        eprintln!("`{path}` has a dependencies table but no package name");
-        return PackageDeps::Unresolvable;
-    };
-    PackageDeps::Table(deps, DependencyOwner::Package(name))
 }
 
 fn get_package_name(manifest: &toml::Table) -> Option<&str> {
@@ -344,6 +316,34 @@ fn compare_deps_tables(deps_prev: &toml::Table, deps_curr: &toml::Table) -> Opti
         }
     }
     (!messages.is_empty()).then_some(messages)
+}
+
+struct Section {
+    heading: String,
+    messages: Vec<String>,
+}
+
+impl Section {
+    fn new(owner: DependencyOwner<'_>, messages: Vec<String>) -> Self {
+        let heading = match owner {
+            DependencyOwner::Workspace => String::from("Workspace"),
+            DependencyOwner::Package(name) => format!("Package: `{name}`"),
+        };
+        Self { heading, messages }
+    }
+}
+
+impl std::fmt::Display for Section {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(formatter, "## {}", self.heading)?;
+        if let Some((first, rest)) = self.messages.split_first() {
+            write!(formatter, "\n\n- {first}")?;
+            for message in rest {
+                write!(formatter, "\n- {message}")?;
+            }
+        }
+        Ok(())
+    }
 }
 
 fn compare_deps(
