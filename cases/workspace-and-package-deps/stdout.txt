@@ -1,4 +1,4 @@
-## Workspace
+## Workspace (`Cargo.toml`)
 
 - `workspace_dep` upgraded to version 2
 

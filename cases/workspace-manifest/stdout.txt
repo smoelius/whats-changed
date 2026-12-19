@@ -1,3 +1,7 @@
-## Workspace
+## Workspace (`Cargo.toml`)
 
 - `foo` upgraded to version 2
+
+## Workspace (`tools/Cargo.toml`)
+
+- `foo` upgraded to version 3

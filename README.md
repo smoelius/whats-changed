@@ -5,6 +5,10 @@ Show Rust dependencies that were upgraded or removed
 Example output:
 
 ```markdown
+## Workspace (`Cargo.toml`)
+
+- `syn` upgraded to version 2
+
 ## Package: `swc_ecma_parser`
 
 - `swc_core` upgraded to version 55
