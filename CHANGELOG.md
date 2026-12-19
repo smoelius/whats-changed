@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- FEATURE: Show manifest paths for workspace dependency updates ([8236852](https://github.com/smoelius/whats-changed/commit/823685282c14705182a41c47956ce607ab1371ea))
+- Dependency updates
+  - `itertools` upgraded to version 0.16
+
 ## 1.1.0
 
 - Display caret requirements as compatibility prefixes ([8fa22bd](https://github.com/smoelius/whats-changed/commit/8fa22bdf919fc6f084b1225883ff829e3754460d))
