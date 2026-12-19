@@ -8,10 +8,10 @@ repository = "https://github.com/smoelius/whats-changed"
 
 [dependencies]
 anyhow = "1.0"
-elaborate = "2.2"
+elaborate = "2.4"
 itertools = "0.16"
 semver = "1.0"
-toml = "1.1"
+toml = "1.2"
 
 [dev-dependencies]
 assert_cmd = "2.2"
