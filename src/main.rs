@@ -13,7 +13,7 @@ use std::{
 
 #[derive(Clone, Copy)]
 enum DependencyOwner<'a> {
-    Workspace,
+    Workspace(&'a str),
     Package(&'a str),
 }
 
@@ -199,8 +199,8 @@ fn compare_manifests(
     let mut sections = Vec::new();
     push_section(
         &mut sections,
-        get_workspace_deps_table(manifest_prev),
-        get_workspace_deps_table(manifest_curr),
+        get_workspace_deps_table(path_prev, manifest_prev),
+        get_workspace_deps_table(path_curr, manifest_curr),
     );
     match (
         get_package_deps_table(path_prev, manifest_prev),
@@ -245,13 +245,16 @@ fn push_section(
     sections.push(Section::new(owner, messages));
 }
 
-fn get_workspace_deps_table(manifest: &toml::Table) -> Option<(&toml::Table, DependencyOwner<'_>)> {
+fn get_workspace_deps_table<'a>(
+    path: &'a str,
+    manifest: &'a toml::Table,
+) -> Option<(&'a toml::Table, DependencyOwner<'a>)> {
     let deps = manifest
         .get("workspace")
         .and_then(|value| value.as_table())
         .and_then(|table| table.get("dependencies"))
         .and_then(|value| value.as_table())?;
-    Some((deps, DependencyOwner::Workspace))
+    Some((deps, DependencyOwner::Workspace(path)))
 }
 
 fn get_package_deps_table<'a>(path: &str, manifest: &'a toml::Table) -> PackageDeps<'a> {
@@ -326,7 +329,7 @@ struct Section {
 impl Section {
     fn new(owner: DependencyOwner<'_>, messages: Vec<String>) -> Self {
         let heading = match owner {
-            DependencyOwner::Workspace => String::from("Workspace"),
+            DependencyOwner::Workspace(path) => format!("Workspace (`{path}`)"),
             DependencyOwner::Package(name) => format!("Package: `{name}`"),
         };
         Self { heading, messages }
